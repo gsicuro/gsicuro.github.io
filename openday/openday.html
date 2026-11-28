@@ -137,6 +137,22 @@ body:has(#toolbar:hover) #progress {
     opacity: 1;
 }
 
+
+/* Grafico dinamico della composizione media del vicinato (Schelling). */
+.schelling-chart-block { display:flex; flex-direction:column; gap:5px; min-height:0; }
+.schelling-chart-title { font: bold 14px/1.3 Arial,sans-serif; color:#203247; }
+.schelling-chart { display:block; width:100%; height:clamp(145px,22vh,205px); border:1px solid #d8e0e7; border-radius:7px; background:#fff; }
+.schelling-legend { display:flex; align-items:center; flex-wrap:wrap; gap:5px 16px; font:12px/1.3 Arial,sans-serif; color:#445266; }
+.schelling-legend span::before { content:''; display:inline-block; width:19px; height:0; border-top:3px solid #218066; vertical-align:middle; margin-right:6px; }
+.schelling-legend .schelling-p::before { border-top:2px dashed #ad3e33; }
+.schelling-chart-note { font:12px/1.25 Arial,sans-serif; color:#596474; }
+.schelling-panel { gap:clamp(5px,0.8vh,9px); }
+.schelling-panel > p.note { margin:0; font-size:clamp(14px,1.65vh,18px)!important; line-height:1.25; }
+.schelling-panel .schelling-takeaway { padding:11px 14px!important; font-size:clamp(13px,1.75vh,19px); }
+.controls-inline button {
+    font-size: 13px;
+    padding: 5px 10px;
+}
 </style>
 
 
@@ -1331,13 +1347,13 @@ if (active) {
 
             <div class="gray-equation-formula">
                 \[
-                \frac{\partial\mathcal S(x,y,t)}{\partial t}
+                \frac{\partial\mathcal S}{\partial t}
                 =
-                \textcolor{#218066}{D_S\left(\frac{\partial^2\mathcal  S(x,y,t)}{\partial x^2}+\frac{\partial^2\mathcal  S(x,y,t)}{\partial y^2}\right)}
+                \textcolor{#218066}{D_S\left(\frac{\partial^2\mathcal  S}{\partial x^2}+\frac{\partial^2\mathcal  S}{\partial y^2}\right)}
                 \;-\;
-                \textcolor{#9B59B6}{\mathcal S(x,y,t)\mathcal A(x,y,t)^2}
+                \textcolor{#9B59B6}{\mathcal S\mathcal A^2}
                 \;+\;
-                \textcolor{#ad3e33}{r(1-\mathcal S(x,y,t))}
+                \textcolor{#ad3e33}{r(1\,-\,\mathcal S)}
                 \]
             </div>
         </div>
@@ -1349,13 +1365,13 @@ if (active) {
 
             <div class="gray-equation-formula">
                 \[
-                \frac{\partial \mathcal A(x,y,t)}{\partial t}
+                \frac{\partial \mathcal A}{\partial t}
                 =
-                \textcolor{#218066}{D_A\left(\frac{\partial^2\mathcal  A(x,y,t)}{\partial x^2}+\frac{\partial^2\mathcal  A(x,y,t)}{\partial y^2}\right)}
+                \textcolor{#218066}{D_A\left(\frac{\partial^2\mathcal  A}{\partial x^2}+\frac{\partial^2\mathcal  A}{\partial y^2}\right)}
                 \;+\;
-                \textcolor{#9B59B6}{\mathcal S(x,y,t)\mathcal A(x,y,t)^2}
+                \textcolor{#9B59B6}{\mathcal S\mathcal A^2}
                 \;-\;
-                \textcolor{#315c94}{k\mathcal A(x,y,t)}
+                \textcolor{#315c94}{k\mathcal A}
                 \]
             </div>
         </div>
@@ -1950,24 +1966,36 @@ if (active) {
 <section class="slide"><h2>Giochiamo</h2>
     <div class="simrow">
         <canvas data-schelling="20" width="360" height="360"></canvas>
-        <div class="controlpanel">
+        <div class="controlpanel schelling-panel">
             <strong>\[p=20\%\]</strong>
             <div class="metric" data-time>Iterazioni: 0</div>
+            <div class="schelling-chart-block">
+                <div class="schelling-chart-title">Vicini dello stesso gruppo (media):<span data-schelling-average>--</span></div>
+                <canvas class="schelling-chart" data-schelling-chart width="520" height="275" aria-label="Andamento nel tempo della frazione media di vicini dello stesso gruppo e linea di riferimento p"></canvas>
+                <div class="schelling-legend"><span>Media osservata</span><span class="schelling-p">Soglia p = 20%</span></div>
+                <div class="schelling-chart-note">Asse orizzontale: spostamenti riusciti</div>
+            </div>
             <div class="controls-inline"><button data-action="toggle">Pausa</button><button data-action="reset">Ricomincia</button></div>
-        <p class="note">Una preferenza debole può lasciare una comunità relativamente <strong>mescolata</strong>.</p>
+        <p class="note">Una preferenza debole può lasciare una comunità relativamente <em>mescolata</em>.</p>
         </div>
     </div>
 </section>
 
 <section class="slide"><h2>Giochiamo</h2>
     <div class="simrow">
-        <canvas data-schelling="35" width="360" height="360"></canvas>
-        <div class="controlpanel">
-            <strong>\[p=35\%\]</strong>
+        <canvas data-schelling="40" width="360" height="360"></canvas>
+        <div class="controlpanel schelling-panel">
+            <strong>\[p=40\%\]</strong>
             <div class="metric" data-time>Iterazioni: 0</div>
+            <div class="schelling-chart-block">
+                <div class="schelling-chart-title">Vicini dello stesso gruppo (media):<span data-schelling-average>--</span></div>
+                <canvas class="schelling-chart" data-schelling-chart width="520" height="275" aria-label="Andamento nel tempo della frazione media di vicini dello stesso gruppo e linea di riferimento p"></canvas>
+                <div class="schelling-legend"><span>Media osservata</span><span class="schelling-p">Soglia p = 40%</span></div>
+                <div class="schelling-chart-note">Asse orizzontale: spostamenti riusciti</div>
+            </div>
             <div class="controls-inline"><button data-action="toggle">Pausa</button><button data-action="reset">Ricomincia</button></div>
-            <p class="note">Ma basta una preferenza leggermente più forte per far emergere <strong>segregazione spontanea</strong>, anche senza alcun coordinamento centrale!</p>
-        <div style="padding:28px 24px;background:#2b547e;color:white;border-radius:12px;text-align:center;box-shadow:0 5px 18px #0002;">La segregazione può emergere spontaneamente.</div>
+            <p class="note">Ma basta una preferenza leggermente più forte per far emergere <em>segregazione spontanea</em>, anche senza alcun coordinamento centrale!</p>
+        <div class="schelling-takeaway" style="padding:28px 24px;background:#2b547e;color:white;border-radius:12px;text-align:center;box-shadow:0 5px 20px #0002;">La segregazione può emergere spontaneamente.</div>
         </div>
     </div>
 </section>
@@ -2499,7 +2527,177 @@ function computeLV(which){let pars=which==='scarce'?[.52,.05,.018,2.1,22,2]:whic
 function plotSeries(canvas,which){let data=computeLV(which),ctx=canvas.getContext('2d');let w=canvas.width,h=canvas.height;ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);let pad=60,maxX=data.at(-1).t,maxY=Math.max(...data.map(d=>Math.max(d.x,d.y)))*1.12;maxY=Math.min(maxY,1e5);ctx.strokeStyle='#e2e6ea';ctx.lineWidth=1;for(let i=0;i<=5;i++){let y=pad+(h-pad*1.5)*i/5;ctx.beginPath();ctx.moveTo(pad,y);ctx.lineTo(w-25,y);ctx.stroke()}ctx.fillStyle='#485261';ctx.font='20px Arial';ctx.fillText('Popolazione',pad,28);ctx.fillText('tempo',w-92,h-15);for(let [key,color,label] of [['x','#be5447','Prede X'],['y','#366a9d','Predatori Y']]){ctx.strokeStyle=color;ctx.lineWidth=3;ctx.beginPath();data.forEach((d,i)=>{let x=pad+(w-pad-35)*d.t/maxX,y=h-pad/2-(h-pad*1.5)*Math.min(d[key],maxY)/maxY;if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)});ctx.stroke();ctx.fillStyle=color;ctx.fillText(label,key==='x'?w*.60:w*.78,28)}}
 class LVOrbit{constructor(s){this.slide=s;this.canvas=$('[data-lvorbit]',s);this.ctx=this.canvas.getContext('2d');this.path=computeLV('cycle');this.running=true;this.i=0;this.draw();this.interval=setInterval(()=>{if(this.running){this.i=(this.i+2)%this.path.length;this.draw()}},40);bindControls(this)}reset(){this.i=0;this.draw()}toggle(){this.running=!this.running;this.slide.querySelector('[data-action=toggle]').textContent=this.running?'Pausa':'Riprendi'}destroy(){clearInterval(this.interval)}draw(){let ctx=this.ctx,w=this.canvas.width,h=this.canvas.height,p=56,d=this.path;ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);let xmax=Math.max(...d.map(z=>z.x))*1.1,ymax=Math.max(...d.map(z=>z.y))*1.1;let X=v=>p+(w-2*p)*v/xmax,Y=v=>h-p-(h-2*p)*v/ymax;ctx.strokeStyle='#8994a0';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(p,p);ctx.lineTo(p,h-p);ctx.lineTo(w-p,h-p);ctx.stroke();ctx.font='21px Arial';ctx.fillStyle='#333';ctx.fillText('Predatori Y',p,27);ctx.fillText('Prede X',w-140,h-15);ctx.strokeStyle='#bccbdc';ctx.lineWidth=2;ctx.beginPath();d.forEach((v,j)=>j===0?ctx.moveTo(X(v.x),Y(v.y)):ctx.lineTo(X(v.x),Y(v.y)));ctx.stroke();ctx.strokeStyle='#a43d35';ctx.lineWidth=4;ctx.beginPath();for(let j=0;j<=this.i;j++){let v=d[j];j===0?ctx.moveTo(X(v.x),Y(v.y)):ctx.lineTo(X(v.x),Y(v.y))}ctx.stroke();let v=d[this.i];ctx.beginPath();ctx.fillStyle='#aa352e';ctx.arc(X(v.x),Y(v.y),9,0,2*Math.PI);ctx.fill();$('[data-time]',this.slide).textContent=`t = ${v.t.toFixed(1)} | X = ${v.x.toFixed(2)}, Y = ${v.y.toFixed(2)}`}}
 // Schelling: stato 0 vuoto, +1 rosso, -1 blu. Vicinato di Moore (otto celle).
-class Schelling{constructor(s,pct){this.slide=s;this.canvas=$('[data-schelling]',s);this.ctx=this.canvas.getContext('2d');this.n=42;this.threshold=pct/100;this.running=true;this.reset();this.interval=setInterval(()=>{if(this.running){for(let i=0;i<60;i++)this.step();this.draw()}},90);bindControls(this)}reset(){this.grid=new Int8Array(this.n*this.n);for(let i=0;i<this.grid.length;i++){let x=Math.random();this.grid[i]=x<.16?0:x<.58?1:-1}this.steps=0;this.draw()}neighbors(i){let n=this.n,x=i%n,y=Math.floor(i/n),same=0,total=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;let nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=n||ny>=n)continue;let s=this.grid[ny*n+nx];if(s){total++;if(s===this.grid[i])same++}}return total===0?1:same/total}step(){let n=this.grid.length,from=-1;for(let a=0;a<30;a++){let i=Math.floor(Math.random()*n);if(this.grid[i]!==0&&this.neighbors(i)<this.threshold){from=i;break}}if(from<0)return;let target=-1;for(let a=0;a<60;a++){let j=Math.floor(Math.random()*n);if(this.grid[j]===0){target=j;break}}if(target<0)return;this.grid[target]=this.grid[from];this.grid[from]=0;this.steps++}draw(){let c=this.ctx,n=this.n,sz=this.canvas.width/n;c.fillStyle='#fff';c.fillRect(0,0,this.canvas.width,this.canvas.height);for(let y=0;y<n;y++)for(let x=0;x<n;x++){let v=this.grid[y*n+x];c.fillStyle=v===1?'#ce665d':v===-1?'#5281b7':'#f8f7f2';c.fillRect(x*sz+.4,y*sz+.4,sz-.8,sz-.8)}$('[data-time]',this.slide).textContent=`Spostamenti: ${this.steps.toLocaleString('it-IT')}`}toggle(){this.running=!this.running;this.slide.querySelector('[data-action=toggle]').textContent=this.running?'Pausa':'Riprendi'}destroy(){clearInterval(this.interval)}}
+class Schelling {
+    constructor(s, pct) {
+        this.slide = s;
+        this.canvas = $('[data-schelling]', s);
+        this.ctx = this.canvas.getContext('2d');
+        this.chart = $('[data-schelling-chart]', s);
+        this.chartCtx = this.chart.getContext('2d');
+        this.averageLabel = $('[data-schelling-average]', s);
+        this.n = 42;
+        this.threshold = pct / 100;
+        this.running = true;
+        this.reset();
+        this.interval = setInterval(() => {
+            if (!this.running) return;
+            for (let i = 0; i < 60; i++) this.step();
+            this.recordAverage();
+            this.draw();
+        }, 90);
+        bindControls(this);
+    }
+
+    reset() {
+        this.grid = new Int8Array(this.n * this.n);
+        for (let i = 0; i < this.grid.length; i++) {
+            const r = Math.random();
+            this.grid[i] = r < .16 ? 0 : r < .58 ? 1 : -1;
+        }
+        this.steps = 0;
+        this.history = [];
+        this.recordAverage();
+        this.draw();
+        const toggleButton = $('[data-action=toggle]', this.slide);
+        if (toggleButton) toggleButton.textContent = this.running ? 'Pausa' : 'Riprendi';
+    }
+
+    neighbors(i) {
+        const n = this.n, x = i % n, y = Math.floor(i / n);
+        let same = 0, total = 0;
+        for (let dy = -1; dy <= 1; dy++) {
+            for (let dx = -1; dx <= 1; dx++) {
+                if (!dx && !dy) continue;
+                const nx = x + dx, ny = y + dy;
+                if (nx < 0 || ny < 0 || nx >= n || ny >= n) continue;
+                const v = this.grid[ny * n + nx];
+                if (v !== 0) {
+                    total++;
+                    if (v === this.grid[i]) same++;
+                }
+            }
+        }
+        // Stessa convenzione del modello: chi non ha vicini è soddisfatto.
+        return total === 0 ? 1 : same / total;
+    }
+
+    averageSameGroup() {
+        let sum = 0, occupied = 0;
+        for (let i = 0; i < this.grid.length; i++) {
+            if (this.grid[i] === 0) continue;
+            sum += this.neighbors(i);
+            occupied++;
+        }
+        return occupied ? sum / occupied : 0;
+    }
+
+    recordAverage() {
+        // Non ripete punti se il numero di spostamenti non cambia.
+        if (this.history.length && this.history[this.history.length - 1].x === this.steps) return;
+        const avg = this.averageSameGroup();
+        this.history.push({x:this.steps, y:avg});
+        this.averageLabel.textContent = (avg * 100).toFixed(1).replace('.', ',') + '%';
+    }
+
+    step() {
+        const n = this.grid.length;
+        let from = -1;
+        for (let a = 0; a < 30; a++) {
+            const i = Math.floor(Math.random() * n);
+            if (this.grid[i] !== 0 && this.neighbors(i) < this.threshold) {
+                from = i;
+                break;
+            }
+        }
+        if (from < 0) return;
+        let target = -1;
+        for (let a = 0; a < 60; a++) {
+            const j = Math.floor(Math.random() * n);
+            if (this.grid[j] === 0) {
+                target = j;
+                break;
+            }
+        }
+        if (target < 0) return;
+        this.grid[target] = this.grid[from];
+        this.grid[from] = 0;
+        this.steps++;
+    }
+
+    drawChart() {
+        const c = this.chartCtx;
+        const W = this.chart.width, H = this.chart.height;
+        const L = 49, R = 19, T = 15, B = 36;
+        const pw = W - L - R, ph = H - T - B;
+        c.clearRect(0, 0, W, H);
+        c.fillStyle = '#fff'; c.fillRect(0, 0, W, H);
+        c.font = '17px Arial';
+        c.textBaseline = 'middle';
+        c.textAlign = 'right';
+        for (let j = 0; j <= 4; j++) {
+            const value = j / 4;
+            const y = T + ph * (1 - value);
+            c.strokeStyle = '#e4e8ed'; c.lineWidth = 1;
+            c.beginPath(); c.moveTo(L, y); c.lineTo(W - R, y); c.stroke();
+            c.fillStyle = '#445266';
+            c.fillText(Math.round(value * 100) + '%', L - 7, y);
+        }
+        const maxSteps = Math.max(100, this.steps);
+        const xAt = v => L + (v / maxSteps) * pw;
+        const yAt = v => T + ph * (1 - v);
+
+        // Soglia di preferenza p: linea rossa tratteggiata.
+        c.save();
+        c.strokeStyle = '#ad3e33'; c.lineWidth = 2.5;
+        c.setLineDash([8, 6]);
+        c.beginPath(); c.moveTo(L, yAt(this.threshold));
+        c.lineTo(W - R, yAt(this.threshold)); c.stroke();
+        c.restore();
+
+        // Media osservata: linea verde continua.
+        const history = this.history;
+        if (history.length) {
+            c.strokeStyle = '#218066'; c.lineWidth = 4;
+            c.lineJoin = 'round'; c.lineCap = 'round';
+            c.beginPath();
+            history.forEach((pt, i) => {
+                const x = xAt(pt.x), y = yAt(pt.y);
+                if (!i) c.moveTo(x, y); else c.lineTo(x, y);
+            });
+            c.stroke();
+            const last = history[history.length - 1];
+            c.fillStyle = '#218066';
+            c.beginPath(); c.arc(xAt(last.x), yAt(last.y), 5.5, 0, Math.PI * 2); c.fill();
+        }
+        c.fillStyle = '#445266'; c.textBaseline = 'top';
+        c.textAlign = 'center'; c.font = '16px Arial';
+        c.fillText('0', L, H - B + 7);
+        c.fillText(Math.round(maxSteps / 2).toLocaleString('it-IT'), xAt(maxSteps / 2), H - B + 7);
+        c.fillText(maxSteps.toLocaleString('it-IT'), W - R, H - B + 7);
+    }
+
+    draw() {
+        const c = this.ctx, n = this.n, sz = this.canvas.width / n;
+        c.fillStyle = '#fff';
+        c.fillRect(0, 0, this.canvas.width, this.canvas.height);
+        for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+            const v = this.grid[y * n + x];
+            c.fillStyle = v === 1 ? '#ce665d' : v === -1 ? '#5281b7' : '#f8f7f2';
+            c.fillRect(x * sz + .4, y * sz + .4, sz - .8, sz - .8);
+        }
+        $('[data-time]', this.slide).textContent =
+            'Spostamenti: ' + this.steps.toLocaleString('it-IT');
+        this.drawChart();
+    }
+
+    toggle() {
+        this.running = !this.running;
+        this.slide.querySelector('[data-action=toggle]').textContent =
+            this.running ? 'Pausa' : 'Riprendi';
+    }
+
+    destroy() { clearInterval(this.interval); }
+}
 
 // Grafico temporale interattivo di Lotka-Volterra (modello continuo).
 // Gli scenari sono condivisi dalle due slide (tempo e piano di fase).
