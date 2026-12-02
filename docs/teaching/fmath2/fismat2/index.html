@@ -21,7 +21,7 @@
 <link rel="canonical" href="https://gsicuro.github.io/docs/teaching/fmath2/fismat2/">
 <link rel="stylesheet" href="/book.min.cd6973985e1be056bf05e9739271aed3f5eacc6ab1bd186bdabe0ade77e69154.css" integrity="sha256-zWlzmF4b4Fa/BelzknGu0/XqzGqxvRhr2r4K3nfmkVQ=" crossorigin="anonymous">
   <script defer src="/fuse.min.js"></script>
-  <script defer src="/en.search.min.52684e71f155a193f8e5ec72bea65b7faf0b5879287c475dcce5c6c67c6f7bfd.js" integrity="sha256-UmhOcfFVoZP45exyvqZbf68LWHkofEddzOXGxnxve/0=" crossorigin="anonymous"></script>
+  <script defer src="/en.search.min.8f983b00c6c30a752bf0b92d27bec306ff1605bea1073441d9167afb55df41e1.js" integrity="sha256-j5g7AMbDCnUr8LktJ77DBv8WBb6hBzRB2RZ6&#43;1XfQeE=" crossorigin="anonymous"></script>
 
       <script async src="https://www.googletagmanager.com/gtag/js?id=G-MTWPR605P3"></script>
       <script>
@@ -1374,7 +1374,7 @@ const point = el("circle", {
 <div class="fp-scene-wrap" id="fp-scene-wrap">
   <canvas id="fp-3d-trail" width="640" height="380"></canvas>
   <canvas id="fp-3d-dot" width="640" height="380"></canvas>
-  <span class="fp-view-label">Vista 3D (non in scala)</span>
+  <span class="fp-view-label">Vista 3D (geometria isotropa)</span>
 </div>
   <div class="fp-canvas-wrap" id="fp-wrap">
     <canvas id="fp-trail" width="640" height="640"></canvas>
@@ -1388,7 +1388,7 @@ const point = el("circle", {
     <button id="fp-btnClear">Reset</button>
   </div>
   <p class="fp-note">
-Fatto con Opus 4.6.
+Fatto con Opus 4.6 e ChatGPT 6.2.
   </p>
 </div>
 <script>
@@ -1406,8 +1406,9 @@ Fatto con Opus 4.6.
   const tc = trailCanvas.getContext('2d');
   const dc = dotCanvas.getContext('2d');
 
-  document.getElementById('fp-scene-wrap').style.height = SCENE_H + 'px';
-  document.getElementById('fp-wrap').style.height = SIZE + 'px';
+  document.getElementById('fp-scene-wrap').style.height = 'auto';
+  document.getElementById('fp-scene-wrap').style.aspectRatio = '640 / 380';
+  document.getElementById('fp-wrap').style.aspectRatio = '1 / 1';
 
   const W = SIZE, H = SIZE, cx = W / 2, cy = H / 2;
   const SW = SIZE, SH = SCENE_H, scx = SW / 2;
@@ -1483,29 +1484,37 @@ Fatto con Opus 4.6.
       La dinamica resta quella scelta dall'utente: cambia solo la resa grafica
       della corda nella finestra 3D.
     */
-    const Lvis = Math.max(params.L, params.A * 1.08);
+    const ratio = Math.abs(params.Omalpha / params.hatomega);
+    const maxR = A * Math.max(1, Number.isFinite(ratio) ? ratio : 1);
+    const Lvis = Math.max(params.L, maxR * 1.08);
+    const floorR = Math.max(maxR * 1.22, Lvis*0.55);
 
-    const xyScale = Math.min(240, (SW / 2 - 70) / (A * 1.3));
-    const zScale  = Math.min(120, (SH - 105) / Lvis);
+    // Una sola scala euclidea: nessuna deformazione tra gli assi.
+    const unitScale = Math.min(120, 165 / floorR, 205 / Lvis);
 
     return {
-      xyScale,
-      zScale,
+      xyScale: unitScale,
+      zScale: unitScale,
+      clearance: 30 / unitScale,
       Lvis,
-      groundY: SH * 0.78,
-      floorR: Math.max(params.A * 1.22, 0.45)
+      groundY: SH * 0.73,
+      floorR,
+      cameraDistance: 1600
     };
   }
 
   function scenePoint(x, y, z, m) {
     const az = -Math.PI / 4;
-
-    const u = x * Math.cos(az) - y * Math.sin(az);
-    const v = x * Math.sin(az) + y * Math.cos(az);
-
+    const u = (x * Math.cos(az) - y * Math.sin(az)) * m.xyScale;
+    const v = (x * Math.sin(az) + y * Math.cos(az)) * m.xyScale;
+    const h = z * m.zScale;
+    const tilt = Math.PI / 6;
+    const depth = v * Math.cos(tilt) + h * Math.sin(tilt);
+    const k = m.cameraDistance / (m.cameraDistance - depth);
     return {
-      px: scx + u * m.xyScale,
-      py: m.groundY + v * m.xyScale * 0.34 - z * m.zScale
+      px: scx + u * k,
+      py: m.groundY + (v * Math.sin(tilt) - h * Math.cos(tilt)) * k,
+      k, u, q: v * Math.sin(tilt) - h * Math.cos(tilt), depth
     };
   }
 
@@ -1562,6 +1571,31 @@ Fatto con Opus 4.6.
 
     const R = m.floorR;
 
+    // Superficie circolare con bordo inferiore e spessore apparente.
+    function floorPath(z) {
+      sc.beginPath();
+      for (let i = 0; i <= 160; i++) {
+        const a = i * Math.PI / 80;
+        const p = scenePoint(R * Math.cos(a), R * Math.sin(a), z, m);
+        if (i === 0) sc.moveTo(p.px, p.py); else sc.lineTo(p.px, p.py);
+      }
+      sc.closePath();
+    }
+    floorPath(-8 / m.zScale);
+    sc.fillStyle = '#d4c3ae';
+    sc.fill();
+    floorPath(0);
+    const surface = sc.createLinearGradient(0, SH * .48, 0, SH);
+    surface.addColorStop(0, '#fffaf2');
+    surface.addColorStop(1, '#e8d8c3');
+    sc.fillStyle = surface;
+    sc.fill();
+    sc.strokeStyle = '#b9aa98';
+    sc.lineWidth = 0.8;
+    sc.stroke();
+    sc.save();
+    sc.clip();
+
     /* piano di oscillazione */
     sc.save();
     sc.strokeStyle = '#d7d1c7';
@@ -1613,6 +1647,8 @@ Fatto con Opus 4.6.
     drawSceneCircle(params.A, m, sc);
     sc.restore();
 
+    sc.restore(); // fine ritaglio del reticolo
+
     /* verticale del punto di sospensione */
     sc.save();
     sc.strokeStyle = '#b6afa5';
@@ -1622,7 +1658,7 @@ Fatto con Opus 4.6.
     sceneLine(
       sc,
       scenePoint(0, 0, 0, m),
-      scenePoint(0, 0, m.Lvis, m)
+      scenePoint(0, 0, m.Lvis + m.clearance, m)
     );
 
     sc.restore();
@@ -1664,38 +1700,56 @@ Fatto con Opus 4.6.
     sd.clearRect(0, 0, SW, SH);
   }
 
-  function drawScenePendulum(t, params = getParams(), metrics = getSceneMetrics(params)) {
+  function drawScenePendulum(t, params = getParams(), metrics = getSceneMetrics(params), trailStart = null) {
     const b = bob3D(t, params, metrics);
 
-    const pivot = scenePoint(0, 0, metrics.Lvis, metrics);
-    const bob   = scenePoint(b.x, b.y, b.z, metrics);
+    const pivot = scenePoint(0, 0, metrics.Lvis + metrics.clearance, metrics);
+    const bob   = scenePoint(b.x, b.y, b.z + metrics.clearance, metrics);
     const foot  = scenePoint(b.x, b.y, 0, metrics);
 
     clearSceneOverlay();
 
-    /* linea di proiezione verticale */
+    /* Completa la traccia fino alla posizione istantanea della punta. */
+    if (trailStart) {
+      const start = scenePoint(trailStart.x, trailStart.y, 0, metrics);
+      sd.save();
+      sd.strokeStyle = '#ba732d';
+      sd.lineWidth = 1.2;
+      sceneLine(sd, start, foot);
+      sd.restore();
+    }
+
+    /* Ombra morbida: si allarga e si attenua con l'altezza. */
+    const elevation = Math.max(0, (b.z + metrics.clearance) * metrics.zScale);
+    const spread = (10 + elevation * 0.12) * foot.k;
     sd.save();
-    sd.strokeStyle = 'rgba(70,70,70,0.35)';
-    sd.lineWidth = 1;
-    sd.setLineDash([4, 5]);
+    sd.translate(foot.px, foot.py);
+    sd.scale(1, 0.34);
+    const shadow = sd.createRadialGradient(0, 0, 0, 0, 0, spread);
+    shadow.addColorStop(0, `rgba(62,43,29,${0.32 / (1 + elevation / 45)})`);
+    shadow.addColorStop(1, 'rgba(62,43,29,0)');
+    sd.fillStyle = shadow;
     sd.beginPath();
-    sd.moveTo(bob.px, bob.py);
-    sd.lineTo(foot.px, foot.py);
-    sd.stroke();
+    sd.arc(0, 0, spread, 0, 2 * Math.PI);
+    sd.fill();
     sd.restore();
 
-    /* ombra/proiezione istantanea sul piano */
+    /* Segmento verticale nello spazio: dalla massa alla punta scrivente. */
     sd.save();
-    sd.fillStyle = 'rgba(50,50,50,0.20)';
+    sd.strokeStyle = '#89501e';
+    sd.lineWidth = 1.5;
+    sd.lineCap = 'round';
+    sceneLine(sd, bob, foot);
+    sd.fillStyle = '#ba732d';
     sd.beginPath();
-    sd.ellipse(foot.px, foot.py, 8, 3, 0, 0, 2 * Math.PI);
+    sd.arc(foot.px, foot.py, 2.8 * foot.k, 0, 2 * Math.PI);
     sd.fill();
     sd.restore();
 
     /* piccola barra di sospensione */
     const support = Math.max(params.A * 0.2, 0.15);
-    const s0 = scenePoint(-support, 0, metrics.Lvis, metrics);
-    const s1 = scenePoint( support, 0, metrics.Lvis, metrics);
+    const s0 = scenePoint(-support, 0, metrics.Lvis + metrics.clearance, metrics);
+    const s1 = scenePoint( support, 0, metrics.Lvis + metrics.clearance, metrics);
 
     sd.save();
     sd.strokeStyle = '#333';
@@ -1705,13 +1759,30 @@ Fatto con Opus 4.6.
     sd.lineTo(s1.px, s1.py);
     sd.stroke();
 
-    /* filo */
-    sd.strokeStyle = '#333';
-    sd.lineWidth = 1.2;
-    sd.beginPath();
-    sd.moveTo(pivot.px, pivot.py);
-    sd.lineTo(bob.px, bob.py);
-    sd.stroke();
+    /* Attacco sulla superficie della sfera, in coordinate camera.
+       Il raggio 11 e' espresso nelle unita' grafiche prima della prospettiva. */
+    const du = pivot.u - bob.u;
+    const dq = pivot.q - bob.q;
+    const dd = pivot.depth - bob.depth;
+    const length = Math.hypot(du, dq, dd) || 1;
+    const radius = 11;
+    const nu = du / length, nq = dq / length, nd = dd / length;
+    const au = bob.u + radius * nu;
+    const aq = bob.q + radius * nq;
+    const ad = bob.depth + radius * nd;
+    const ak = metrics.cameraDistance / (metrics.cameraDistance - ad);
+    const attachment = { px: scx + au * ak, py: metrics.groundY + aq * ak };
+    // Normale della superficie verso la camera prospettica.
+    const facing = -nu * au - nq * aq + nd * (metrics.cameraDistance - ad);
+    const visible = facing > 0;
+
+    function drawWire() {
+      sd.strokeStyle = '#333';
+      sd.lineWidth = 1.2;
+      sd.lineCap = 'round';
+      sceneLine(sd, pivot, attachment);
+    }
+    drawWire();
 
     /* punto di sospensione */
     sd.fillStyle = '#333';
@@ -1719,13 +1790,39 @@ Fatto con Opus 4.6.
     sd.arc(pivot.px, pivot.py, 3, 0, 2 * Math.PI);
     sd.fill();
 
-    /* massa */
-    sd.fillStyle = '#bf6200';
-    sd.shadowColor = '#a0aaff';
-    sd.shadowBlur = 12;
+    /* Massa sferica in ottone, illuminata dall'alto a sinistra. */
+    const r = 11 * bob.k;
+    const brass = sd.createRadialGradient(
+      bob.px - r * 0.38, bob.py - r * 0.43, r * 0.06,
+      bob.px, bob.py, r
+    );
+    brass.addColorStop(0, '#fff1c8');
+    brass.addColorStop(0.20, '#edc17a');
+    brass.addColorStop(0.48, '#bf782e');
+    brass.addColorStop(0.80, '#89501e');
+    brass.addColorStop(1, '#4d3021');
+    sd.fillStyle = brass;
     sd.beginPath();
-    sd.arc(bob.px, bob.py, 7, 0, 2 * Math.PI);
+    sd.arc(bob.px, bob.py, r, 0, 2 * Math.PI);
     sd.fill();
+    sd.strokeStyle = 'rgba(80,45,20,0.5)';
+    sd.lineWidth = 0.65;
+    sd.stroke();
+
+    /* Se l'attacco e' sulla faccia visibile, il filo passa davanti
+       alla sfera. Altrimenti la massa nasconde il tratto posteriore. */
+    if (visible) {
+      const cosine = facing / Math.hypot(au, aq, metrics.cameraDistance - ad);
+      sd.save();
+      sd.translate(attachment.px, attachment.py);
+      sd.rotate(Math.atan2(nq, nu) + Math.PI / 2);
+      sd.fillStyle = '#68401f';
+      sd.beginPath();
+      sd.ellipse(0, 0, 1.9 * ak, Math.max(0.35, 1.9 * ak * cosine), 0, 0, 2 * Math.PI);
+      sd.fill();
+      sd.restore();
+      drawWire();
+    }
 
     sd.restore();
   }
@@ -1928,7 +2025,7 @@ Fatto con Opus 4.6.
       const cur = pos(simTime, A, hatomega, Omalpha);
 
       drawDot(cur.x, cur.y, scale);
-      drawScenePendulum(simTime, params, sceneM);
+      drawScenePendulum(simTime, params, sceneM, lastPos);
 
       setProgress(simTime / dur);
       setTimeLabel(simTime);
@@ -1936,6 +2033,9 @@ Fatto con Opus 4.6.
       if (simTime < dur) {
         animId = requestAnimationFrame(step);
       } else {
+        appendSegment(lastPos.x, lastPos.y, cur.x, cur.y, scale);
+        appendSceneProjectionSegment(lastPos.x, lastPos.y, cur.x, cur.y, sceneM);
+        drawScenePendulum(simTime, params, sceneM);
         isAnimating = false;
         document.getElementById('fp-btnAnimate').textContent = '▶ Avvia';
       }
